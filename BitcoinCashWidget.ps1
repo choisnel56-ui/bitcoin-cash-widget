@@ -11,13 +11,42 @@ if (Test-Path $cfgFile) { try { $s = Get-Content $cfgFile -Raw | ConvertFrom-Jso
 function Save-Cfg { if (-not (Test-Path $cfgDir)) { New-Item -ItemType Directory $cfgDir | Out-Null }; $cfg | ConvertTo-Json | Set-Content $cfgFile -Encoding UTF8 }
 
 [xml]$xaml = @'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Bitcoin Cash" Width="280" Height="211" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True">
   <Border CornerRadius="6" Background="#B80A0C0B" BorderBrush="#990AC18E" BorderThickness="1" Padding="14,10,14,10" Margin="8">
     <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="#0AC18E"/></Border.Effect>
     <Border.ContextMenu>
-      <ContextMenu>
+      <ContextMenu Foreground="#F3EDED" FontFamily="Segoe UI" FontSize="13" HasDropShadow="False">
+        <ContextMenu.Template><ControlTemplate TargetType="ContextMenu">
+          <Border Background="#FF151214" BorderBrush="#990AC18E" BorderThickness="1" CornerRadius="6" Padding="4"><ItemsPresenter/></Border>
+        </ControlTemplate></ContextMenu.Template>
+        <ContextMenu.Resources>
+          <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Margin="6,4" Background="#33FFFFFF"/></ControlTemplate></Setter.Value></Setter>
+          </Style>
+          <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#F3EDED"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+              <Border Name="fond" Background="Transparent" CornerRadius="4" Padding="6,6,10,6">
+                <DockPanel>
+                  <TextBlock Name="coche" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="#0AC18E" Width="22" VerticalAlignment="Center" Visibility="Hidden"/>
+                  <TextBlock Name="fleche" DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                  <Popup Name="PART_Popup" Placement="Right" HorizontalOffset="4" AllowsTransparency="True" Focusable="False" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                    <Border Background="#FF151214" BorderBrush="#990AC18E" BorderThickness="1" CornerRadius="6" Padding="4"><ItemsPresenter/></Border>
+                  </Popup>
+                  <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                </DockPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="HasItems" Value="True"><Setter TargetName="fleche" Property="Visibility" Value="Visible"/></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="coche" Property="Visibility" Value="Visible"/></Trigger>
+                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="fond" Property="Background" Value="#FF123F33"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="fond" Property="Opacity" Value="0.45"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+          </Style>
+        </ContextMenu.Resources>
         <MenuItem Name="mEur" Header="Euro (EUR)" IsCheckable="True"/>
         <MenuItem Name="mUsd" Header="Dollar (USD)" IsCheckable="True"/>
         <Separator/>
